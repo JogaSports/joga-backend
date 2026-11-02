@@ -238,6 +238,11 @@ are yours to add.
 Never run `seed.sql` against a hosted project: it creates demo users with a
 known password.
 
+**Staging only:** `scripts/staging_data.sql` adds venues and two weeks of
+games in every city (organised by your admin account) and turns on £20
+sign-up credit for testers. Paste it into staging's SQL Editor. Never run
+it on production.
+
 **Check:** the app's Find screen shows your games in the right town.
 
 ---

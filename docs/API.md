@@ -45,6 +45,7 @@ try {
 | `invalid_metric` | Leaderboard metric not recognised |
 | `admins_only` | Admin data |
 | `organiser_has_games` / `has_upcoming_bookings` | Account deletion blocked |
+| `wallet_not_accepted` | Wallet credit used on a non-UK game (the wallet holds pounds) |
 | `name_required` / `city_not_found` | Profile set-up |
 | `cannot_report_self` / `cannot_block_self` / `player_not_found` | Safety |
 | `too_many_reports` | More than 10 reports in a day |
@@ -88,13 +89,14 @@ supabase.from('game_listing').select()
 | `recommended_games(p_limit = 3)` | `game_listing` rows | Home "For you": player's town, not full, not booked, not run by someone they've blocked |
 | `my_upcoming_games()` | `game_listing` rows | My Games upcoming, Home next game |
 | `game_players(p_game)` | `player_id, first_name, last_initial, avatar_url` | Who's playing (details, game day) |
+| `game_players_for(p_games uuid[])` | `game_id, player_id, first_name, last_initial, avatar_url` | Players for a whole list of games (up to 200) in one call: Find, Home, My Games |
 | `booked_count(p_game)` | integer | Spaces taken, including live holds |
 
 ## Booking — `BookingRepository`
 
 | Function | Returns | Notes |
 |---|---|---|
-| `booking_quote(p_game, p_use_wallet = true)` | `game_pence, fee_pence, subtotal_pence, wallet_available_pence, wallet_applied_pence, total_pence, is_member` | Price breakdown. Fee is 0 for Joga+ |
+| `booking_quote(p_game, p_use_wallet = true)` | `game_pence, fee_pence, subtotal_pence, wallet_available_pence, wallet_applied_pence, total_pence, is_member` | Price breakdown in the game's currency. Fee is the city's `booking_fee_minor` (0 for Joga+). Wallet is only available on UK games |
 | `hold_space(p_game)` | `space_holds` row (`id`, `expires_at`) | Locks the game; holds a space for 5 minutes |
 | `confirm_booking_with_wallet(p_hold)` | `bookings` row | When `total_pence` is 0 |
 | `cancel_booking(p_game)` | `'refunded'` or `'refund_if_filled'` | Refunds go to the wallet |
@@ -132,6 +134,7 @@ Errors: `{ "error": "hold_not_found", "message": "..." }` with HTTP 409.
 | `use_streak_freeze()` | – | Joga+ |
 | `my_member_stats()` | `city_rank, best_venue, involvements_per_game, potm_rate_percent` | Deeper stats. Free for everyone (name kept for compatibility) |
 | `delete_my_account()` | – | Required by Apple |
+| `my_results(p_limit = 20)` | `game_id, starts_at, venue_name, city_id, format, team, my_score, their_score, goals, assists, potm` | Completed games, newest first: My Games, Home "last result" |
 
 Profile enums: `position` is `goalkeeper | defender | midfielder | winger |
 striker`; `foot` is `left | right | both`.
@@ -268,3 +271,12 @@ Match the app's `FakeSeed` so screens can switch from fake to real data:
 | Last-space game `g-101` | `20000000-0000-4000-a000-000000000101` |
 | Full game `g-104` | `20000000-0000-4000-a000-000000000104` |
 | Last played game `g-099` | `20000000-0000-4000-a000-000000000001` |
+
+## Staging test credit
+
+`app_settings.signup_credit_pence` gives every new account wallet credit
+("Welcome credit (test account)"). It is **0 in production**. Staging sets
+it to 2000 (£20) with `scripts/staging_data.sql`, so testers can book UK
+games, cancel and get refunds without card payments. Nairobi and Tbilisi
+games can't be paid with wallet credit, so they reach checkout and stop at
+`payment_required` until card payments are decided.

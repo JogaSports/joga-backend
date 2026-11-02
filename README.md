@@ -36,6 +36,18 @@ Password for all: `joga-demo-2026`
 | `dan@joga.demo` | Organiser | Runs tonight's game, so can submit its result |
 | `admin@joga.demo` | Admin | Sees the admin dashboard data |
 
+### Check a project is ready
+
+A read-only smoke test for a local or hosted project. It checks auth, that
+the latest migrations are applied, that signed-out visitors are kept out,
+the Joga+ webhook, and every call the app's screens make:
+
+```bash
+python3 scripts/smoke_test.py http://127.0.0.1:54321 <publishable key>        # local, signs in as Ray
+python3 scripts/smoke_test.py https://<ref>.supabase.co <publishable key> \
+  --email <test account> --password <password>                                # hosted
+```
+
 ### Edge functions locally
 
 ```bash
@@ -76,6 +88,9 @@ docs/
   DATA_MODEL.md                   Tables and how they relate
   GO_LIVE.md                      Production deployment, step by step
   DECISIONS-NEEDED.md             Product decisions the backend is waiting on
+scripts/
+  smoke_test.py                   Read-only check that a project is ready for the app
+  staging_data.sql                Venues, games and £20 test credit for STAGING only
 .github/workflows/                CI (tests, checks) and deploy
 ```
 

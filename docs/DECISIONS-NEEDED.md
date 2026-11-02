@@ -11,9 +11,9 @@ have no currency and are treated as pence everywhere:
 
 | Amount | Today | In Nairobi it would mean |
 |---|---|---|
-| Booking fee (`app_settings.booking_fee_pence`) | 100 = £1 | 100 Kenyan cents = KSh 1 |
+| Booking fee | Now per city (`cities.booking_fee_minor`): £1, KSh 100, 2 ₾. Nairobi and Tbilisi are placeholders | – |
 | Rewards (`reward_rules.credit_pence`) | 100 = £1 credit | KSh 1 credit |
-| Wallet balance | One number per player | Mixes pounds and shillings if a player plays in two countries |
+| Wallet balance | Pounds only; pays for and is refunded from UK games only | Nairobi and Tbilisi games need another way to pay |
 
 That's harmless while payments are on hold, but it must be settled before
 anyone in Nairobi or Tbilisi pays for a game or earns credit.
